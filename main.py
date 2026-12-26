@@ -26,17 +26,25 @@ def check(text: str) -> str:
         raise ValueError(f"entry is {len(cleaned)} characters")
     if cleaned.count(".") != 1 or not cleaned.endswith("."):
         raise ValueError("entry must be a single sentence")
+    if "http" in cleaned or "@" in cleaned:
+        raise ValueError("entry must carry no links or account names")
     return cleaned
 
 
-def main() -> None:
-    text = check(SENTENCE)
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def write_entry(text: str, output_dir: str) -> str:
+    """Write the validated sentence to entry.txt (mode 0644); return path."""
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
     os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    return path
+
+
+def main() -> None:
+    text = check(SENTENCE)
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    path = write_entry(text, output_dir)
     print(f"wrote {path} ({len(text)} characters)")
 
 
